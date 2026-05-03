@@ -1,146 +1,193 @@
-# PTIT Bookstore - Hướng dẫn cài đặt chi tiết
+# 📚 PTIT Bookstore - Fullstack Book Management System
 
-## Yêu cầu hệ thống
-- Node.js (v18 trở lên)
-- PostgreSQL (v14 trở lên)
-- npm hoặc yarn
+![PTIT Bookstore](https://img.shields.io/badge/PTIT-Bookstore-blue?style=for-the-badge)
+![Node.js](https://img.shields.io/badge/Node.js-18+-green?style=for-the-badge&logo=node.js)
+![React](https://img.shields.io/badge/React-18+-61DAFB?style=for-the-badge&logo=react)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-336791?style=for-the-badge&logo=postgresql)
 
-## Bước 1: Cài đặt PostgreSQL
+> Hệ thống quản lý nhà sách hiện đại dành riêng cho sinh viên PTIT 
 
-### Windows:
-1. Tải PostgreSQL từ: https://www.postgresql.org/download/windows/
-2. Trong quá trình cài đặt, nhớ mật khẩu cho user `postgres` (ví dụ: `123456`)
-3. Cổng mặc định là `5432`
+---
 
-### Sau khi cài đặt, tạo database:
-Mở `pgAdmin` hoặc `psql` và chạy:
-```sql
-CREATE DATABASE bookstore;
-```
+## ✨ Tính năng nổi bật
 
-Hoặc từ command line:
+### 🛍️ Dành cho khách hàng
+- **Duyệt sách** - Khám phá hàng trăm đầu sách từ lập trình đến kỹ năng mềm
+- **Tìm kiếm thông minh** - Tìm sách theo tên, tác giả, danh mục
+- **Giỏ hàng** - Thêm sách và quản lý đơn hàng dễ dàng
+- **Thanh toán trực tuyến** - Xử lý đơn hàng nhanh chóng
+- **Chat AI** - Trợ lý ảo tư vấn sách thông minh (Gemini AI)
+
+### 🔐 Hệ thống xác thực
+- Đăng ký/Đăng nhập với JWT
+- Phân quyền User/Admin
+- Bảo mật mật khẩu với bcryptjs
+
+### 👨‍💼 Dành cho Admin
+- **Quản lý sách** - Thêm/Sửa/Xóa sách
+- **Quản lý đơn hàng** - Xem và cập nhật trạng thái đơn hàng
+- **Thống kê** - Theo dõi doanh thu và lượt bán
+
+---
+
+## 🏗️ Công nghệ sử dụng
+
+### Backend
+Node.js + Express.js
+├── PostgreSQL (Database)
+├── JWT (Authentication)
+├── bcryptjs (Password hashing)
+├── Google Gemini AI (Chatbot)
+└── CORS (Cross-origin resource sharing)
+
+### Frontend
+React + Vite
+├── Axios (HTTP Client)
+├── React Router (Routing)
+├── Context API (State management)
+└── Modern CSS (Responsive design)
+
+---
+## 🚀 Hướng dẫn cài đặt
+### Yêu cầu hệ thống
+- Node.js v18+
+- PostgreSQL v15+
+- npm/yarn
+- Git
+### 1. Clone repository
 ```bash
-psql -U postgres
-CREATE DATABASE bookstore;
-\q
-```
-
-## Bước 2: Cấu hình Backend
-
-```bash
-cd "D:/VietChien/OneDrive - ptit.edu.vn/Desktop/CODE CODE/ptit-bookstore/ptit-bookstore-fullstack-main/backend"
+git clone https://github.com/DinhVietChien1108/ptit-bookstore-fullstack.git
+cd ptit-bookstore-fullstack
+2. Cài đặt Backend
+cd backend
 npm install
-```
+Tạo file .env trong thư mục backend:
 
-Sau khi cài xong, mở file `.env` và sửa thông tin kết nối PostgreSQL:
-```
 PGHOST=localhost
 PGPORT=5432
 PGUSER=postgres
-PGPASSWORD=mật_khẩu_postgres_của_bạn
+PGPASSWORD=your_password
 PGDATABASE=bookstore
 JWT_SECRET=ptit_bookstore_secret_key_2024
-GEMINI_API_KEY=AIzaSyDsU5lANpzw_uepgbiWXJXfryFOdEoiFa8
-PORT=5000
-```
+GEMINI_API_KEY=your_gemini_api_key
+PORT=5003
+3. Thiết lập Database
+Mở pgAdmin 4 hoặc psql, chạy các lệnh SQL:
 
-## Bước 3: Tạo bảng (Schema) và Nạp dữ liệu mẫu
+CREATE DATABASE bookstore;
 
-Chạy file schema.sql để tạo các bảng:
-```bash
-cd "D:/VietChien/OneDrive - ptit.edu.vn/Desktop/CODE CODE/ptit-bookstore/ptit-bookstore-fullstack-main/backend"
-psql -U postgres -d bookstore -f schema.sql
-```
+-- Kết nối vào database bookstore và chạy:
+CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  role VARCHAR(50) DEFAULT 'user',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-Sau đó nạp dữ liệu sách mẫu:
-```bash
+CREATE TABLE books (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  author VARCHAR(255),
+  price INTEGER,
+  category VARCHAR(100),
+  description TEXT,
+  image_url TEXT,
+  read_trial TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE orders (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id),
+  total INTEGER,
+  status VARCHAR(50) DEFAULT 'pending',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE order_items (
+  id SERIAL PRIMARY KEY,
+  order_id INTEGER REFERENCES orders(id),
+  book_id INTEGER REFERENCES books(id),
+  quantity INTEGER,
+  price INTEGER
+);
+
+CREATE TABLE logs (
+  id SERIAL PRIMARY KEY,
+  action VARCHAR(100),
+  details TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+4. Seed dữ liệu mẫu
 node src/seed.js
-```
-
-## Bước 4: Cấu hình Frontend
-
-Mở terminal mới:
-```bash
-cd "D:/VietChien/OneDrive - ptit.edu.vn/Desktop/CODE CODE/ptit-bookstore/ptit-bookstore-fullstack-main/frontend"
+5. Chạy Backend
+node src/server.js
+# Backend chạy tại: http://localhost:5003
+6. Cài đặt Frontend
+cd ../frontend
 npm install
-```
-
-## Bước 5: Chạy dự án
-
-### Terminal 1 - Backend:
-```bash
-cd "D:/VietChien/OneDrive - ptit.edu.vn/Desktop/CODE CODE/ptit-bookstore/ptit-bookstore-fullstack-main/backend"
 npm run dev
-```
+# Frontend chạy tại: http://localhost:5173
+🔑 Tài khoản mặc định
+Admin
+Email: admin@ptit.edu.vn
+Password: admin123
+User test
+Email: chien.dv@student.ptit.edu.vn
+Password: 123456
+📁 Cấu trúc dự án
+ptit-bookstore-fullstack/
+├── backend/
+│   ├── src/
+│   │   ├── server.js          # Main server file
+│   │   └── seed.js            # Database seeding
+│   ├── db.js                  # PostgreSQL connection
+│   ├── .env                   # Environment variables
+│   └── package.json
+│
+└── frontend/
+    ├── src/
+    │   ├── components/
+    │   │   ├── ChatAI.jsx      # AI Chat component
+    │   │   └── ...
+    │   ├── api/
+    │   │   └── client.js      # Axios client
+    │   └── App.jsx
+    ├── vite.config.js          # Vite configuration
+    └── package.json
+🎯 API Endpoints
+Auth
+POST /api/register - Đăng ký tài khoản
+POST /api/login - Đăng nhập
+Books
+GET /api/books - Lấy danh sách sách
+GET /api/books/:id - Chi tiết sách
+POST /api/books - Thêm sách (Admin)
+PUT /api/books/:id - Sửa sách (Admin)
+DELETE /api/books/:id - Xóa sách (Admin)
+Orders
+POST /api/orders - Tạo đơn hàng
+GET /api/orders - Lấy đơn hàng user
+GET /api/admin/orders - Lấy tất cả đơn hàng (Admin)
+Chat
+POST /api/chat - Chat với AI (Yêu cầu đăng nhập)
+🌟 Tính năng đang phát triển
+not done
+Tích hợp thanh toán VNPay/MoMo
+not done
+Xem preview sách (Read trial)
+not done
+Đánh giá và bình luận sách
+not done
+Gợi ý sách bằng Machine Learning
+not done
+Mobile App (React Native)
+👨‍💻 Tác giả
+Đinh Viết Chiến - Sinh viên PTIT
 
-### Terminal 2 - Frontend:
-```bash
-cd "D:/VietChien/OneDrive - ptit.edu.vn/Desktop/CODE CODE/ptit-bookstore/ptit-bookstore-fullstack-main/frontend"
-npm run dev
-```
-
-## Bước 6: Truy cập ứng dụng
-
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:5000
-
-## Tài khoản đăng nhập
-
-### Admin:
-- Email: `admin@ptit.edu.vn`
-- Mật khẩu: `admin123`
-
-### User thường (tự động tạo khi chạy seed):
-- Email: `chien.dv@student.ptit.edu.vn`
-- Mật khẩu: `123456`
-
-Hoặc đăng ký tài khoản mới tại http://localhost:5173/register
-
-## Tính năng
-
-1. **Đăng ký/Đăng nhập** - Xác thực JWT
-2. **Xem danh sách sách** - Lọc theo thể loại, tìm kiếm
-3. **Chi tiết sách** - Xem thông tin, đọc thử chương 1
-4. **Giỏ hàng** - Thêm, sửa số lượng, xóa sản phẩm
-5. **Đặt hàng** - Nhập thông tin giao hàng
-6. **Lịch sử đơn hàng** - Xem các đơn hàng đã đặt
-7. **Chat AI** - Tư vấn sách bằng Gemini AI
-8. **Admin Dashboard** - Quản lý sách, xem đơn hàng, thống kê
-
-## Cấu trúc API
-
-### Auth:
-- POST `/api/register` - Đăng ký
-- POST `/api/login` - Đăng nhập
-- GET `/api/me` - Lấy thông tin user hiện tại
-
-### Books:
-- GET `/api/books` - Lấy tất cả sách
-- GET `/api/books/:id` - Chi tiết sách
-- POST `/api/books` - Thêm sách (Admin)
-- PUT `/api/books/:id` - Sửa sách (Admin)
-- DELETE `/api/books/:id` - Xóa sách (Admin)
-
-### Orders:
-- POST `/api/orders` - Tạo đơn hàng
-- GET `/api/orders/my` - Lịch sử đơn hàng user
-- GET `/api/orders` - Tất cả đơn hàng (Admin)
-
-### AI & Stats:
-- POST `/api/chat` - Chat với AI
-- GET `/api/stats` - Thống kê (Admin)
-
-## Xử lý lỗi thường gặp
-
-### Lỗi kết nối PostgreSQL:
-- Kiểm tra PostgreSQL đã chạy chưa: mở Task Manager → xem có `postgres.exe` không
-- Kiểm tra mật khẩu trong file `.env` đã đúng chưa
-- Kiểm tra database `bookstore` đã được tạo chưa
-
-### Lỗi port đã được sử dụng:
-- Đổi PORT trong file `.env` (ví dụ: PORT=5001)
-- Hoặc tắt process đang chiếm port 5000
-
-### Lỗi Frontend không gọi được API:
-- Kiểm tra Backend đã chạy trên port 5000 chưa
-- Kiểm tra CORS đã được cấu hình đúng trong server.js
+GitHub: @DinhVietChien1108
+Email: chien.dv@student.ptit.edu.vn
+📝 Giấy phép
+Dự án được phát triển phục vụ mục đích học tập tại Học viện Công nghệ Bưu chính Viễn thông (PTIT).
