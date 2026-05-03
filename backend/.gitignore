@@ -1,0 +1,16 @@
+# Dependencies (do not commit)
+node_modules/
+
+# Environment variables
+.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# Vite
+dist/
+.vite/
+
+# Mac
+.DS_Store
